@@ -1,4 +1,4 @@
-name: Build TeleZ APK
+name: Build TeleZ Release APK
 
 on:
   workflow_dispatch:
@@ -22,13 +22,22 @@ jobs:
       - name: Gradle keshini sozlash
         uses: gradle/actions/setup-gradle@v4
 
-      - name: APK yigish
+      - name: Keystore faylini tiklash
+        run: |
+          mkdir -p TMessagesProj/config TMessagesProj_App/config
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > TMessagesProj/config/release.keystore
+          cp TMessagesProj/config/release.keystore TMessagesProj_App/config/release.keystore
+
+      - name: Release APK yigish
         run: |
           chmod +x gradlew
-          ./gradlew :TMessagesProj_App:assembleAfatDebug --no-daemon --max-workers=2
+          ./gradlew :TMessagesProj_App:assembleAfatRelease --no-daemon --max-workers=2 \
+            -PRELEASE_STORE_PASSWORD="${{ secrets.KEYSTORE_PASSWORD }}" \
+            -PRELEASE_KEY_ALIAS="${{ secrets.KEY_ALIAS }}" \
+            -PRELEASE_KEY_PASSWORD="${{ secrets.KEY_PASSWORD }}"
 
-      - name: Tayyor APK ni yuklash
+      - name: Tayyor Release APK ni yuklash
         uses: actions/upload-artifact@v4
         with:
-          name: TeleZ-APK
-          path: TMessagesProj_App/build/outputs/apk/afat/debug/*.apk
+          name: TeleZ-Release-APK
+          path: TMessagesProj_App/build/outputs/apk/afat/release/*.apk
