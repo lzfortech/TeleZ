@@ -25,7 +25,7 @@ jobs:
       - name: APK yigish
         run: |
           chmod +x gradlew
-          ./gradlew assembleAfatDebug --no-daemon --max-workers=2
+          ./gradlew :TMessagesProj_App:assembleAfatDebug --no-daemon --max-workers=2
 
       - name: Tayyor APK ni yuklash
         uses: actions/upload-artifact@v4
